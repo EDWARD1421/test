@@ -508,80 +508,74 @@ class Tank {
     // 无敌闪烁
     if (this.invincible && Math.floor(this.flashTimer / 8) % 2 === 0) return;
 
-    const PX = 2; // 像素大小
+    const PX = 2;
 
     // ── 调色板 ──
-    const bodyBase = this.color;
-    // 提取较暗/较亮的变体
-    let turret, bodyDark, bodyLight;
+    let turret, turretDark, bodyMain, bodyDark, bodyLight;
     if (this.isPlayer) {
-      turret    = '#5a9e4b';  // 炮塔绿
-      bodyDark  = '#3a6e2e';  // 深绿
-      bodyLight = '#6ab85a';  // 亮绿
+      turret     = '#6ab85a';  // 炮塔绿
+      turretDark = '#4a8e3a';  // 炮塔暗绿
+      bodyMain   = '#5a9e4b';  // 车身绿
+      bodyDark   = '#3a6e2e';  // 车身深绿
+      bodyLight  = '#7ec86e';  // 车身亮绿
     } else {
-      turret    = '#d64531';  // 炮塔红
-      bodyDark  = '#8b1a0e';  // 深红
-      bodyLight = '#f06050';  // 亮红
+      turret     = '#e05040';  // 炮塔红
+      turretDark = '#b03020';  // 炮塔暗红
+      bodyMain   = '#d64531';  // 车身红
+      bodyDark   = '#8b1a0e';  // 车身深红
+      bodyLight  = '#f06050';  // 车身亮红
     }
-    const treadDark   = '#1a1a1a';
-    const treadMid    = '#333333';
-    const treadLight  = '#555555';
-    const barrelColor = '#cccccc';
-    const barrelDark  = '#888888';
+    const barrel    = '#e8e8e8';
+    const barrelD   = '#999999';
+    const treadD    = '#1a1a1a';
+    const treadM    = '#3a3a3a';
+    const treadL    = '#5a5a5a';
+    const treadSeg  = '#4a4a4a';
 
-    // 如果加速道具激活，主体变橙
-    const body = (this.powerUpType === 'speed') ? '#f0932b' : bodyBase;
+    // 道具颜色覆盖
+    const body  = (this.powerUpType === 'speed') ? '#f0932b' : bodyMain;
     const bodyD = (this.powerUpType === 'speed') ? '#c8701e' : bodyDark;
     const bodyL = (this.powerUpType === 'speed') ? '#f5b860' : bodyLight;
-    const trt  = (this.powerUpType === 'rapid')  ? '#e056a0' : turret;
-
-    const h = this.size / 2; // 14
+    const trt   = (this.powerUpType === 'rapid')  ? '#e056a0' : turret;
+    const trtD  = (this.powerUpType === 'rapid')  ? '#b03070' : turretDark;
 
     ctx.save();
     ctx.translate(this.x, this.y);
     const angles = [0, Math.PI, -Math.PI/2, Math.PI/2];
     ctx.rotate(angles[this.dir]);
 
-    // ── 像素坦克精灵 (14×14 大像素，每像素 PX px) ──
-    // 0=透明 1=body 2=turret 3=tread-dark 4=barrel
-    // 5=body-dark 6=tread-mid 7=tread-light 8=barrel-dark
-    const SPRITE = [
-      [0,0,0,3,3,3,3,3,3,3,3,0,0,0],
-      [0,0,3,6,7,7,7,7,7,7,6,3,0,0],
-      [0,0,3,1,1,1,1,1,1,1,1,3,0,0],
-      [3,6,3,1,5,5,5,5,5,5,1,3,6,3],
-      [3,7,1,5,1,1,1,1,1,1,5,1,7,3],
-      [3,7,1,5,1,2,2,2,1,1,5,1,7,3],
-      [3,7,1,5,1,2,2,2,1,1,5,1,7,3],
-      [3,7,1,5,1,1,1,1,1,1,5,1,7,3],
-      [3,6,3,1,5,5,5,5,5,5,1,3,6,3],
-      [0,0,3,1,1,1,1,1,1,1,1,3,0,0],
-      [0,0,3,6,7,7,7,7,7,7,6,3,0,0],
-      [0,0,0,3,3,3,3,3,3,3,3,0,0,0],
-      [0,0,0,0,8,8,0,0,8,8,0,0,0,0],
-      [0,0,0,0,4,4,0,0,4,4,0,0,0,0],
+    // ── 坦克精灵 14×14 大像素 (28px)，面向上方 ──
+    // 索引: 0=透明  1=炮管亮  2=炮管暗  3=炮塔亮  4=炮塔暗
+    //       5=车身亮  6=车身  7=车身暗  8=履带亮  9=履带中  A=履带暗  B=履带纹
+    const S = [
+      [0,0,0,0,0,0,2,2,2,0,0,0,0,0],  // 0  炮管尖
+      [0,0,0,0,0,0,1,2,1,0,0,0,0,0],  // 1  炮管
+      [0,0,0,0,0,0,1,2,1,0,0,0,0,0],  // 2
+      [0,0,0,0,0,0,2,2,2,0,0,0,0,0],  // 3  炮管底
+      [0,0,0,0,4,4,4,4,4,4,4,0,0,0],  // 4  炮塔顶
+      [0,0,0,3,3,3,4,3,4,3,3,3,0,0],  // 5  炮塔
+      [0,0,0,4,3,4,4,4,4,4,3,4,0,0],  // 6
+      [0,0,0,0,4,4,3,4,3,4,4,0,0,0],  // 7  炮塔底
+      [0,A,A,0,5,5,6,6,6,5,5,0,A,A],  // 8  车身上部
+      [A,A,8,5,6,6,6,7,6,6,6,5,8,A,A], // 9  车身中部
+      [A,9,8,5,6,7,6,6,6,7,6,5,8,9,A], // 10
+      [A,9,5,7,7,5,6,6,6,5,7,7,5,9,A], // 11 车身底部
+      [A,9,8,B,B,B,7,7,7,B,B,B,8,9,A], // 12 履带
+      [A,A,A,A,A,9,9,9,9,9,9,A,A,A,A], // 13 履带底部
     ];
 
-    const COLORS = {
-      0: null,
-      1: body,
-      2: trt,
-      3: treadDark,
-      4: barrelColor,
-      5: bodyD,
-      6: treadMid,
-      7: treadLight,
-      8: barrelDark,
+    const C = {
+      0: null,  1: barrel,  2: barrelD,  3: trt,  4: trtD,
+      5: bodyL,  6: body,    7: bodyD,
+      8: treadL, 9: treadM,  A: treadD,  B: treadSeg,
     };
 
-    for (let row = 0; row < SPRITE.length; row++) {
-      for (let col = 0; col < SPRITE[row].length; col++) {
-        const c = COLORS[SPRITE[row][col]];
+    for (let row = 0; row < 14; row++) {
+      for (let col = 0; col < 14; col++) {
+        const c = C[S[row][col]];
         if (!c) continue;
         ctx.fillStyle = c;
-        const cx = (col - 7) * PX;
-        const cy = (row - 7) * PX;
-        ctx.fillRect(cx, cy, PX, PX);
+        ctx.fillRect((col - 7) * PX, (row - 7) * PX, PX, PX);
       }
     }
 
@@ -1142,7 +1136,7 @@ function spawnEnemy() {
       blocked = true;
     }
     if (!blocked) {
-      const colors = ['#e84118', '#c23616', '#ff6348', '#d63031', '#ff7675', '#e17055'];
+      const colors = ['#d64531', '#c0392b', '#e74c3c', '#cf4a3c', '#e55039', '#b84030'];
       const color = colors[enemiesSpawned % colors.length];
       // 随关卡提高移动速度
       const spd = 0.8 + level * 0.12;
